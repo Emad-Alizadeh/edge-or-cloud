@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge or Cloud? / Routing lab</title>
+<style>
+:root{color-scheme:light;--ink:#252237;--base:#eaecf4;--deep:#fafbff;--muted:#505a74;--line:#a7afc6;--edge:#08665d;--cloud:#5635a4;--signal:#9c451f;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:15px/1.45 system-ui,sans-serif}main{max-width:1220px;margin:auto;padding:32px 32px 44px}button,select{font:inherit;color:var(--ink);background:var(--deep);border:1px solid #78839f;padding:8px 12px;border-radius:0}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}select{max-width:100%}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--signal);outline-offset:3px}input{accent-color:var(--signal);width:100%;margin:0}a{color:var(--cloud);text-underline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 15px;border-bottom:1px solid var(--line)}.brand{font-weight:750;color:var(--edge)}.brand::before{content:'◩';margin-right:9px}.code,label small,.plot-label,dt,.legend{font:12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}.muted,.code,.plot-label,dt{color:var(--muted)}
+.hero{display:grid;grid-template-columns:1fr minmax(270px,360px);align-items:end;gap:28px;padding:23px 0 24px}h1{font-size:clamp(2.8rem,8vw,6.6rem);font-weight:780;line-height:.96;letter-spacing:-.085em;margin:4px 0 13px}h1 i{font-style:normal;color:var(--edge)}p{margin:0}.hero p{color:var(--muted);max-width:48ch}.finding{border-left:3px solid var(--signal);padding:3px 0 4px 15px}.finding p{margin-top:7px;color:var(--ink)}
+.panel{border:1px solid var(--line);background:var(--deep)}.panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}h2{font-size:1.04rem;margin:0}label small{display:block;color:var(--muted);margin:0 0 5px}
+.scopes{display:grid;grid-template-columns:1fr 1fr}.scope+ .scope{border-left:1px solid var(--line)}.scope{min-width:0;padding:14px 16px}.scope-top{display:flex;align-items:end;justify-content:space-between;gap:10px}.result{font:12px var(--mono);color:var(--muted);text-align:right}.result strong{display:block;font:800 clamp(1.05rem,3vw,1.8rem)/1.2 system-ui;color:var(--ink);white-space:nowrap}.scope svg{display:block;width:100%;height:auto;margin:8px 0 2px}.scope svg text{font:12px var(--mono);fill:var(--muted)}.scope svg .edge{fill:var(--edge)}.scope svg .cloud{fill:var(--cloud)}.scope svg .signal{fill:var(--signal)}
+.trace{background:var(--base);padding:13px 16px 15px;border-top:1px solid var(--line)}.trace-head,.trace-ends{display:flex;justify-content:space-between;align-items:center;gap:8px}.trace-head{margin-bottom:8px}.trace-head b{font:700 13px var(--mono);color:var(--signal)}.nav{display:flex;align-items:center;gap:14px}.nav button{min-width:76px}.track{flex:1;min-width:0}.track svg{display:block;width:100%;height:34px}.trace-ends{font:11px var(--mono);color:var(--muted)}.jobs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.jobs div{min-width:0;padding:12px 16px}.jobs div+div{border-left:1px solid var(--line)}.jobs p{margin-top:4px;line-height:1.55}.deadline{color:var(--signal)}.legend{font-size:11px;display:flex;flex-wrap:wrap;gap:12px 18px;padding:11px 16px;border-top:1px solid var(--line);color:var(--muted)}.legend b{font-size:14px;margin-right:4px}.edgeColor{color:var(--edge)}.cloudColor{color:var(--cloud)}.lateColor{color:var(--signal)}
+details,footer{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}.table{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th,td{font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);padding:8px 10px}footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:700px){main{padding:18px 14px 30px}.hero{grid-template-columns:1fr;gap:13px;padding:18px 0}.scopes{grid-template-columns:1fr}.scope+.scope{border-left:0;border-top:1px solid var(--line)}.scope svg{margin-top:5px}.nav{gap:7px}.nav button{min-width:50px;padding:6px 8px}.legend{gap:3px 13px}.jobs div{padding:10px;font-size:13px}.top .code{font-size:10px}.finding{font-size:14px}.trace{padding-inline:10px}}
+</style></head>
+<body><main>
+<div class="top code"><span class="brand">Routing lab</span><span id="run-id"></span></div>
+<header class="hero"><div><h1>Edge <i>or</i> Cloud?</h1><p>Replay the same workload through two schedulers and see what changes when the WAN slows.</p></div><aside class="finding"><div class="code">Result / default comparison</div><p>__FINDING__</p></aside></header>
+<section class="panel" aria-labelledby="heading">
+<div class="panel-header"><h2 id="heading">Placement replay</h2><label><small>WAN condition</small><select id="mode"><option value="degraded">Slowdown</option><option value="stable">Stable link</option></select></label></div>
+<div class="scopes">
+<div class="scope"><div class="scope-top"><label><small>Left policy</small><select id="left"></select></label><div class="result" id="left-result"></div></div><svg id="left-plot" viewBox="0 0 510 130" role="img"></svg></div>
+<div class="scope"><div class="scope-top"><label><small>Right policy</small><select id="right"></select></label><div class="result" id="right-result"></div></div><svg id="right-plot" viewBox="0 0 510 130" role="img"></svg></div>
+</div>
+<div class="trace">
+<div class="trace-head"><span class="code">WAN rate / job arrivals</span><b id="cursor"></b></div>
+<div class="nav"><button type="button" id="back" aria-label="Previous job">‹</button><button type="button" id="play">Play</button><div class="track"><svg id="bandwidth" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"></svg><input id="scrub" type="range" min="0" value="0" aria-label="Select job nearest this arrival time"><div class="trace-ends"><span>0 s</span><span id="end-label"></span></div></div><button type="button" id="next" aria-label="Next job">›</button></div></div>
+<div class="jobs"><div><span class="code">Left / selected job</span><p id="left-job"></p></div><div><span class="code">Right / selected job</span><p id="right-job"></p></div></div>
+<div class="legend"><span><b class="edgeColor">■</b> Edge</span><span><b class="cloudColor">●</b> Cloud</span><span><b class="lateColor">×</b> Missed deadline</span><span><b class="lateColor">│</b> Selected arrival</span><span id="window-legend">Shaded window: WAN slowdown</span></div>
+</section>
+<details><summary>Full-run metrics for all four policies</summary><div class="table"><table><thead><tr><th>WAN</th><th>Policy</th><th>Cloud jobs</th><th>Median (ms)</th><th>p95 (ms)</th><th>Missed deadlines</th></tr></thead><tbody id="metrics"></tbody></table></div></details>
+<details><summary>Selected policies by arrival phase</summary><div class="table"><table><thead><tr><th>Arrival phase</th><th>Jobs</th><th>Left cloud</th><th>Right cloud</th><th>Left missed</th><th>Right missed</th></tr></thead><tbody id="phases"></tbody></table></div></details>
+<footer><span>Synthetic workload, not live telemetry. The replay shows recorded decisions.</span><span><a href="runs.csv">Per-job CSV</a> · <a href="summary.json">Summary JSON</a> · <a href="workload.csv">Workload CSV</a></span></footer>
+<noscript><p>Enable JavaScript for replay, or open <a href="placements.svg">the static placement figure</a>.</p></noscript>
+</main><script type="application/json" id="data">__RUN_DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
+const fmt=(n,places=1)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:places});
+const ms=n=>fmt(n)+' ms', sec=n=>fmt(n/1000,3)+' s';
+const ix={id:0,t:1,size:2,site:3,rate:4,budget:5,latency:6,late:7,edge:8,cloud:9};
+const range=$('scrub'), mode=$('mode'), ids=['left','right'];
+const base=d.runs.degraded.link_aware, span=Math.max(d.up,base.at(-1)[ix.t],1);
+const timeInPlot=t=>70+(t/span)*423;
+const policies=Object.keys(d.labels);
+ids.forEach((side,i)=>{
+  for (const key of policies) $(side).add(new Option(d.labels[key],key));
+  $(side).value=['queue_only','link_aware'][i];
+  $(side).addEventListener('change',render);
+});
+$('run-id').textContent='Synthetic run / seed '+d.seed+' / '+d.count+' jobs';
+range.max=String(span);
+const firstSplit=base.findIndex((r,i)=>r[ix.t]>=d.down && r[ix.t]<d.up &&
+  r[ix.site]!==d.runs.degraded.queue_only[i][ix.site]);
+const firstSlow=base.findIndex(r=>r[ix.t]>=d.down && r[ix.t]<d.up);
+let selected=Math.max(0,firstSplit<0?firstSlow:firstSplit);
+range.value=base[selected][ix.t];
+$('end-label').textContent=sec(span);
+const metricRows=[];
+for (const name of ['stable','degraded']) for (const p of policies) {
+  const m=d.metrics[name].policies[p].overall;
+  metricRows.push('<tr><td>'+ (name==='stable'?'Stable':'Slowdown')+'</td><th scope="row">'+d.labels[p]+'</th><td>'+m.cloud+'/'+m.jobs+'</td><td>'+fmt(m.median_ms)+'</td><td>'+fmt(m.p95_ms)+'</td><td>'+m.missed+'/'+m.jobs+'</td></tr>');
+}
+$('metrics').innerHTML=metricRows.join('');
+function render(){
+  const k=selected, isSlow=mode.value==='degraded', t=base[k][ix.t];
+  $('window-legend').hidden=!isSlow;
+  const phase=isSlow&&t>=d.down&&t<d.up;
+  const rate=phase?d.slow:d.nominal;
+  $('cursor').textContent=sec(t)+' / '+fmt(rate,3)+' Mbps';
+  range.setAttribute('aria-valuetext','Job '+base[k][ix.id]+', '+sec(t)+', '+rate+' megabits per second');
+  $('back').disabled=k===0; $('next').disabled=k===base.length-1;
+  $('play').disabled=base.length===1;
+  const a=1000*d.down/span,b=1000*d.up/span,x=1000*t/span;
+  const y=30-23*(d.slow/d.nominal);
+  $('bandwidth').innerHTML=(isSlow?'<rect x="'+a+'" y="0" width="'+(b-a)+'" height="34" fill="#e8e0f6"/>':'')+
+    '<path d="'+(isSlow?'M0 7H'+a+'V'+y+'H'+b+'V7H1000':'M0 7H1000')+'" stroke="#9c451f" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>'+
+    '<path d="M'+x+' 0V34" stroke="#252237" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>';
+  const current=d.metrics[mode.value].policies;
+  $('phases').innerHTML=Object.entries({before:'Before window',slowdown:'Inside window',recovery:'After window'})
+    .map(([key,label])=>{
+      const l=current[$('left').value].arrival_phase[key], r=current[$('right').value].arrival_phase[key];
+      return '<tr><th scope="row">'+label+'</th><td>'+l.jobs+'</td><td>'+l.cloud+'</td><td>'+r.cloud+'</td><td>'+l.missed+'</td><td>'+r.missed+'</td></tr>';
+    }).join('');
+  for (const side of ids){
+    const p=$(side).value, rows=d.runs[mode.value][p], row=rows[k], m=d.metrics[mode.value].policies[p].overall;
+    $(side+'-result').innerHTML='<strong>'+ms(m.p95_ms)+'</strong> p95 · '+m.missed+'/'+m.jobs+' missed';
+    const node=$(side+'-plot'), px=timeInPlot(t), ry=row[ix.site]==='edge'?36:84;
+    let svg='<title>'+d.labels[p]+': arrival-time placements, selected job '+row[ix.id]+'</title>';
+    if(isSlow)svg+='<rect x="'+timeInPlot(d.down)+'" y="12" width="'+(timeInPlot(d.up)-timeInPlot(d.down))+'" height="90" fill="#e8e0f6"/>';
+    svg+='<text x="0" y="40" class="edge">EDGE</text><text x="0" y="88" class="cloud">CLOUD</text><path d="M70 36H493M70 84H493M70 106H493" stroke="#8592ad" fill="none"/>';
+    for(let i=0;i<5;i++){
+      const tx=70+423*i/4;
+      svg+='<path d="M'+tx+' 106v5" stroke="#505a74"/><text x="'+tx+'" y="126" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+fmt(span*i/4000,1)+'s</text>';
+    }
+    const marks=[];
+    for (let j=0;j<rows.length;j++){
+      const r=rows[j], s=r[ix.site], xx=timeInPlot(r[ix.t]), yy=(s==='edge'?36:84)+(j%5-2)*3;
+      const opacity=j<=k?.94:.28;
+      marks.push(r[ix.late]?'<path d="M'+(xx-2.7)+' '+(yy-2.7)+'l5.4 5.4m-5.4 0l5.4 -5.4" stroke="#9c451f" stroke-width="1.45" opacity="'+opacity+'"/>':
+        s==='edge'?'<rect x="'+(xx-2)+'" y="'+(yy-2)+'" width="4" height="4" class="edge" opacity="'+opacity+'"/>':
+        '<circle cx="'+xx+'" cy="'+yy+'" r="2.2" class="cloud" opacity="'+opacity+'"/>');
+    }
+    node.innerHTML=svg+marks.join('')+'<path d="M'+px+' 11V103" stroke="#9c451f" stroke-dasharray="2 3"/><circle cx="'+px+'" cy="'+(ry+(k%5-2)*3)+'" r="7" stroke="#252237" stroke-width="1.6" fill="none"/>';
+    $(side+'-job').innerHTML='<b>Job '+row[ix.id]+' → <span class="'+row[ix.site]+'Color">'+row[ix.site].toUpperCase()+'</span></b> · '+row[ix.size]+' KiB<br>'+
+      '<span class="'+(row[ix.late]?'deadline':'muted')+'">'+ms(row[ix.latency])+' / '+ms(row[ix.budget])+' budget · '+(row[ix.late]?'missed':'on time')+'</span><br>'+
+      '<span class="muted">Predicted: edge '+ms(row[ix.edge]-row[ix.t])+', cloud '+ms(row[ix.cloud]-row[ix.t])+'</span>';
+  }
+}
+let timer=null;
+function pause(){if(timer!==null)clearInterval(timer);timer=null;$('play').textContent='Play';}
+function seek(index){selected=Math.max(0,Math.min(base.length-1,index));range.value=base[selected][ix.t];render();}
+function step(n){seek(selected+n);}
+$('back').onclick=()=>{pause();step(-1);};
+$('next').onclick=()=>{pause();step(1);};
+$('play').onclick=()=>{
+  if(timer!==null){pause();return;}
+  if(selected===base.length-1)seek(0);
+  $('play').textContent='Pause';
+  timer=setInterval(()=>{step(1);if(selected===base.length-1)pause();},145);
+};
+range.addEventListener('input',()=>{
+  pause();
+  const t=Number(range.value);
+  const next=base.findIndex(r=>r[ix.t]>=t);
+  selected=next<0?base.length-1:next>0&&t-base[next-1][ix.t]<base[next][ix.t]-t?next-1:next;
+  render();
+});
+range.addEventListener('change',()=>seek(selected));
+range.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();pause();
+  if(e.key==='Home')seek(0);
+  else if(e.key==='End')seek(base.length-1);
+  else step(['ArrowRight','ArrowUp'].includes(e.key)?1:-1);
+});
+mode.addEventListener('change',()=>{pause();render();});
+render();
+</script></body></html>
