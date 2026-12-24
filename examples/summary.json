@@ -1,0 +1,322 @@
+{
+  "seed": 47,
+  "job_count": 120,
+  "scenarios": {
+    "stable": {
+      "parameters": {
+        "nominal_mbps": 20,
+        "slow_mbps": 20,
+        "slow_from_ms": 3800,
+        "slow_until_ms": 7600,
+        "edge_speed": 1,
+        "cloud_speed": 4,
+        "local_one_way_ms": 4,
+        "cloud_one_way_ms": 26
+      },
+      "policies": {
+        "edge_only": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 0,
+            "median_ms": 1115.5,
+            "p95_ms": 2662.0,
+            "missed": 83,
+            "miss_rate_pct": 69.17
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 0,
+              "median_ms": 190.0,
+              "p95_ms": 298.0,
+              "missed": 4,
+              "miss_rate_pct": 12.12
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 0,
+              "median_ms": 976.5,
+              "p95_ms": 2207.0,
+              "missed": 40,
+              "miss_rate_pct": 83.33
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 0,
+              "median_ms": 2442.0,
+              "p95_ms": 2705.0,
+              "missed": 39,
+              "miss_rate_pct": 100.0
+            }
+          }
+        },
+        "cloud_only": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 120,
+            "median_ms": 149.5,
+            "p95_ms": 384.969,
+            "missed": 19,
+            "miss_rate_pct": 15.83
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 33,
+              "median_ms": 151.036,
+              "p95_ms": 258.43,
+              "missed": 2,
+              "miss_rate_pct": 6.06
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 48,
+              "median_ms": 174.715,
+              "p95_ms": 517.469,
+              "missed": 13,
+              "miss_rate_pct": 27.08
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 39,
+              "median_ms": 144.393,
+              "p95_ms": 295.073,
+              "missed": 4,
+              "miss_rate_pct": 10.26
+            }
+          }
+        },
+        "queue_only": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 58,
+            "median_ms": 120.018,
+            "p95_ms": 183.0,
+            "missed": 0,
+            "miss_rate_pct": 0.0
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 15,
+              "median_ms": 120.322,
+              "p95_ms": 187.0,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 24,
+              "median_ms": 107.5,
+              "p95_ms": 176.0,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 19,
+              "median_ms": 121.322,
+              "p95_ms": 198.108,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            }
+          }
+        },
+        "link_aware": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 58,
+            "median_ms": 120.018,
+            "p95_ms": 183.0,
+            "missed": 0,
+            "miss_rate_pct": 0.0
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 15,
+              "median_ms": 120.322,
+              "p95_ms": 187.0,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 24,
+              "median_ms": 107.5,
+              "p95_ms": 176.0,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 19,
+              "median_ms": 121.322,
+              "p95_ms": 198.108,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            }
+          }
+        }
+      }
+    },
+    "degraded": {
+      "parameters": {
+        "nominal_mbps": 20,
+        "slow_mbps": 2.5,
+        "slow_from_ms": 3800,
+        "slow_until_ms": 7600,
+        "edge_speed": 1,
+        "cloud_speed": 4,
+        "local_one_way_ms": 4,
+        "cloud_one_way_ms": 26
+      },
+      "policies": {
+        "edge_only": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 0,
+            "median_ms": 1115.5,
+            "p95_ms": 2662.0,
+            "missed": 83,
+            "miss_rate_pct": 69.17
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 0,
+              "median_ms": 190.0,
+              "p95_ms": 298.0,
+              "missed": 4,
+              "miss_rate_pct": 12.12
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 0,
+              "median_ms": 976.5,
+              "p95_ms": 2207.0,
+              "missed": 40,
+              "miss_rate_pct": 83.33
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 0,
+              "median_ms": 2442.0,
+              "p95_ms": 2705.0,
+              "missed": 39,
+              "miss_rate_pct": 100.0
+            }
+          }
+        },
+        "cloud_only": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 120,
+            "median_ms": 2168.537,
+            "p95_ms": 3142.433,
+            "missed": 90,
+            "miss_rate_pct": 75.0
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 33,
+              "median_ms": 151.036,
+              "p95_ms": 299.573,
+              "missed": 3,
+              "miss_rate_pct": 9.09
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 48,
+              "median_ms": 2948.436,
+              "p95_ms": 3365.04,
+              "missed": 48,
+              "miss_rate_pct": 100.0
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 39,
+              "median_ms": 1812.699,
+              "p95_ms": 2668.015,
+              "missed": 39,
+              "miss_rate_pct": 100.0
+            }
+          }
+        },
+        "queue_only": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 51,
+            "median_ms": 134.214,
+            "p95_ms": 1009.152,
+            "missed": 21,
+            "miss_rate_pct": 17.5
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 15,
+              "median_ms": 120.322,
+              "p95_ms": 187.0,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 16,
+              "median_ms": 226.5,
+              "p95_ms": 1153.19,
+              "missed": 20,
+              "miss_rate_pct": 41.67
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 20,
+              "median_ms": 121.322,
+              "p95_ms": 211.807,
+              "missed": 1,
+              "miss_rate_pct": 2.56
+            }
+          }
+        },
+        "link_aware": {
+          "overall": {
+            "jobs": 120,
+            "cloud": 49,
+            "median_ms": 134.214,
+            "p95_ms": 555.0,
+            "missed": 25,
+            "miss_rate_pct": 20.83
+          },
+          "arrival_phase": {
+            "before": {
+              "jobs": 33,
+              "cloud": 15,
+              "median_ms": 120.322,
+              "p95_ms": 187.0,
+              "missed": 0,
+              "miss_rate_pct": 0.0
+            },
+            "slowdown": {
+              "jobs": 48,
+              "cloud": 14,
+              "median_ms": 300.733,
+              "p95_ms": 671.0,
+              "missed": 24,
+              "miss_rate_pct": 50.0
+            },
+            "recovery": {
+              "jobs": 39,
+              "cloud": 20,
+              "median_ms": 119.0,
+              "p95_ms": 248.394,
+              "missed": 1,
+              "miss_rate_pct": 2.56
+            }
+          }
+        }
+      }
+    }
+  }
+}
